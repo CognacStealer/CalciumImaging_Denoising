@@ -28,6 +28,9 @@ Mean over the three AI4Life-CIDC25 test files (F1–F3); trace measures are mean
   model (95% CI −3.93 to −2.03). It is 2.3–2.6× faster.
 - STAU-Net keeps event timing (about one frame of error) but attenuates ΔF/F amplitudes. Removing the attention gates
   did not lower PSNR (+0.45 dB, p = 0.32) and restored amplitudes. Removing the LSTM cost 1.18 dB (p = 0.056).
+- Official DeepCAD-RT (authors' code): 1.02 M parameters, 27.2 GFLOPs per frame, 8.5 frames per second on a T4 at
+  test overlap 0.4. Its default schedule needs about 37 h on a T4. A reduced run stopped after one epoch because the
+  ONNX export needs `onnxscript`, and the resulting model gave no valid outputs, so only its cost is reported.
 - Neurofinder 00.00 (real GCaMP6s, first 300 frames, zero-shot): once ROIs are in the right orientation, every model
   puts the annotated neurons above background. Agreement with the raw ROI traces is low for all models (r ≤ 0.51).
 
@@ -52,7 +55,8 @@ bootstrap 95% CIs, runtimes, trace metrics, paired tests and the Neurofinder ROI
 | File | What it does |
 |---|---|
 | [`experiments/stau_revision.ipynb`](experiments/stau_revision.ipynb) | Main Kaggle notebook: downloads data from Zenodo, trains all models, evaluates, and writes `results.json` and the figures. Needs GPU T4 and Internet on. |
-| [`experiments/stau_official_deepcad.ipynb`](experiments/stau_official_deepcad.ipynb) | Trains and evaluates the authors' DeepCAD-RT code on the same data. |
+| [`experiments/stau_official_deepcad.ipynb`](experiments/stau_official_deepcad.ipynb) | Runs the authors' DeepCAD-RT code on the same data with a reduced schedule (2000 patches, 3 epochs). Install `onnxscript` first, or it stops after epoch 1. |
+| [`experiments/score_official.py`](experiments/score_official.py) | Scores official DeepCAD-RT outputs with the same metric code; unwraps negative uint16 values. |
 | [`experiments/stau_finish.ipynb`](experiments/stau_finish.ipynb) | Loads saved weights and runs cost, 6000-frame timing, Neurofinder and figures without retraining. |
 | [`experiments/local_finish.py`](experiments/local_finish.py) | CPU version of the finish step, which streams Neurofinder in chunks. This produced the released Neurofinder numbers. |
 

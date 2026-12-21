@@ -1,5 +1,5 @@
 # %% [markdown]
-# # STAU-Net revision: official DeepCAD-RT follow-up run (FTNCT-09, paper 358)
+# # STAU-Net revision: official DeepCAD-RT follow-up run v2, reduced 2000x3 (FTNCT-09, paper 358)
 # One notebook that retrains every model under a single documented protocol and
 # produces every number the reviewers asked for. Output: /kaggle/working/results/
 #   results.json  (all numbers; send this file back)
@@ -40,8 +40,9 @@ class CFG:
     TRAIN_ABLATIONS = True      # STAU-Net without LSTM / without attention gates
     ONLY_OFFICIAL = os.environ.get("STAU_ONLY_OFFICIAL", "1") == "1"   # follow-up run: official DeepCAD-RT only
     OFFICIAL_DEEPCAD = True     # pip install deepcad and run the original DeepCAD-RT code
-    deepcad_epochs = 10
-    deepcad_train_size = 6000   # official default number of training patches
+    deepcad_epochs = 3          # official default 10; reduced so training fits Kaggle's 12 h limit on a T4
+    deepcad_train_size = 2000   # official default 6000 (defaults need ~37 h on a T4)
+    deepcad_test_overlap = 0.4  # official demo uses 0.6
     dcrt_ssim_stride = 2
     dcrt_levels = ["-5.52", "-2.51", "2.88", "7.31", "12.56"]   # dB; independent noisy recordings
     dcrt_frames = 1500          # first 1500 frames of each level (same length as AI4Life)
@@ -635,7 +636,7 @@ def run_official_deepcad(test_files, tag):
         model_dir = sorted(glob.glob(os.path.join(pth, "*")))[-1]
         out_dir = os.path.join(wd, f"out_{tag}")
         t0 = time.time()
-        testing_class({"patch_x": 150, "patch_y": 150, "patch_t": 150, "overlap_factor": 0.6, "scale_factor": 1,
+        testing_class({"patch_x": 150, "patch_y": 150, "patch_t": 150, "overlap_factor": CFG.deepcad_test_overlap, "scale_factor": 1,
                        "test_datasize": 10 ** 6, "datasets_path": te_dir, "pth_dir": pth, "output_dir": out_dir,
                        "fmap": 16, "GPU": "0", "num_workers": 0, "visualize_images_per_epoch": False,
                        "save_test_images_per_epoch": True, "colab_display": False,
