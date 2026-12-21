@@ -3491,6 +3491,10 @@
   "STAU-Net w/o AG": {
    "params": 264769,
    "gflops_per_490x490_frame": 45.281705984
+  },
+  "DeepCAD-RT (official)": {
+   "params": 1020337,
+   "gflops_per_490x490_frame": 27.1831616
   }
  },
  "cross_file": {
@@ -3687,5 +3691,18 @@
    "event_f1_vs_raw": 0.07973851064760155,
    "amp_ratio_vs_raw": 2.2499887943267822
   }
+ },
+ "official_deepcad": {
+  "train_patches": 2000,
+  "epochs_planned": 3,
+  "epochs_completed": 1,
+  "test_overlap": 0.4,
+  "test_runtime_s_per_1500_frames": 175.4814866542816,
+  "test_fps": 8.54791025879083,
+  "stop_reason": [
+   "ModuleNotFoundError(\"No module named 'onnxscript'\")"
+  ],
+  "fidelity_reported": false,
+  "note": "One-epoch model; uint16 outputs saturated/wrapped on the brighter DeepCAD-RT recordings and transients were largely lost even where they did not, so only cost is reported."
  }
 }
